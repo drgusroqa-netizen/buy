@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إمبراطورية الإنفاق الكونية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f4f8;
+            scroll-behavior: smooth;
+        }
+        .item-card {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .item-card:hover {
+            transform: scale(1.03);
+            z-index: 10;
+        }
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 3px solid #e2e8f0;
+        }
+        .hidden-section { display: none; }
+        .category-pill.active {
+            background-color: #0f172a;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .buy-animate { animation: pulse-green 0.5s ease-out; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="text-slate-900">
+
+    <!-- Screen 1: The Entrance -->
+    <div id="setup-page" class="min-h-screen flex items-center justify-center p-6 bg-slate-900 bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]">
+        <div class="bg-white/95 backdrop-blur p-12 rounded-[3rem] shadow-2xl w-full max-w-2xl text-center border-4 border-white/20">
+            <div class="mb-6 text-9xl">🏛️</div>
+            <h1 class="text-5xl font-black mb-4 text-slate-800 tracking-tight">خزينة الإمبراطور</h1>
+            <p class="mb-10 text-slate-500 text-xl leading-relaxed">أهلاً بك في المكان الوحيد الذي يمكنك فيه شراء كوكب المشتري ووجبة شاورما في نفس اللحظة.</p>
+            
+            <div class="space-y-6">
+                <input type="text" id="user-name" placeholder="ما هو اسمك يا فخامة الإمبراطور؟" class="w-full p-5 bg-slate-100 border-3 border-transparent focus:border-indigo-500 rounded-2xl outline-none text-center text-2xl font-bold transition-all">
+                <input type="text" id="user-wealth" placeholder="أدخل ثروتك بالدولار ($)" class="w-full p-5 bg-slate-100 border-3 border-transparent focus:border-indigo-500 rounded-2xl outline-none text-center text-2xl font-bold transition-all">
+                
+                <button id="start-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-6 rounded-2xl shadow-2xl transform hover:-translate-y-1 active:scale-95 transition-all text-3xl">
+                    افتح الأبواب 🗝️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: The Store -->
+    <div id="shop-page" class="hidden-section">
+        <header class="sticky-header py-4 shadow-sm">
+            <div class="container mx-auto px-6">
+                <div class="flex flex-col lg:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 bg-indigo-600 text-white rounded-2xl flex items-center justify-center text-2xl shadow-lg ring-4 ring-white">👑</div>
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-black uppercase tracking-widest">مرحباً بعظمتك</div>
+                            <div id="display-name" class="text-xl font-black text-slate-800"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 max-w-2xl w-full text-center">
+                        <div class="text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-widest">الرصيد المتاح للتبذير</div>
+                        <div class="bg-slate-900 text-white px-6 py-3 rounded-3xl text-3xl md:text-5xl font-black shadow-xl tracking-tighter overflow-hidden border-2 border-indigo-500/30">
+                            $<span id="balance">0</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-end">
+                        <div class="text-right mb-1">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase">معدل الاستنزاف</span>
+                            <span id="spend-percent" class="text-sm font-black text-indigo-600 ml-2">0%</span>
+                        </div>
+                        <div class="w-40 bg-slate-200 rounded-full h-3 overflow-hidden shadow-inner">
+                            <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-red-500 h-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-6 py-8">
+            <!-- Navigation Filters -->
+            <div class="flex overflow-x-auto gap-2 mb-8 py-2 no-scrollbar justify-start md:justify-center" id="category-filters">
+                <button class="category-pill active px-6 py-2 rounded-xl font-black whitespace-nowrap transition-all border-2 border-slate-100">الكل 🌍</button>
+                <button class="category-pill px-6 py-2 rounded-xl font-black whitespace-nowrap transition-all border-2 border-slate-100 bg-white">طعام 🍕</button>
+                <button class="category-pill px-6 py-2 rounded-xl font-black whitespace-nowrap transition-all border-2 border-slate-100 bg-white">تقنية 💻</button>
+                <button class="category-pill px-6 py-2 rounded-xl font-black whitespace-nowrap transition-all border-2 border-slate-100 bg-white">مركبات 🚀</button>
+                <button class="category-pill px-6 py-2 rounded-xl font-black whitespace-nowrap transition-all border-2 border-slate-100 bg-white">عقارات 🏰</button>
+                <button class="category-pill px-6 py-2 rounded-xl font-black whitespace-nowrap transition-all border-2 border-slate-100 bg-white">استثمارات 📈</button>
+                <button class="category-pill px-6 py-2 rounded-xl font-black whitespace-nowrap transition-all border-2 border-slate-100 bg-white">كنوز 💎</button>
+                <button class="category-pill px-6 py-2 rounded-xl font-black whitespace-nowrap transition-all border-2 border-slate-100 bg-white">فضاء 🪐</button>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-40" id="items-grid">
+                <!-- Items injected here -->
+            </div>
+        </main>
+
+        <!-- Stats Bar -->
+        <div class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[95%] max-w-4xl bg-slate-900/95 backdrop-blur-xl p-5 rounded-[2rem] flex flex-wrap justify-between items-center shadow-2xl border border-white/10 z-50">
+            <div class="flex gap-8 items-center">
+                <div class="text-white">
+                    <div class="text-[9px] text-indigo-400 font-black uppercase">المنفق الإجمالي</div>
+                    <div id="total-spent" class="text-lg font-black">$0</div>
+                </div>
+                <div class="text-white border-l border-white/10 pl-8">
+                    <div class="text-[9px] text-indigo-400 font-black uppercase">إجمالي الممتلكات</div>
+                    <div id="items-count" class="text-lg font-black">0</div>
+                </div>
+            </div>
+            <button id="reset-btn" class="bg-red-500 hover:bg-red-600 text-white px-8 py-3 rounded-xl font-black transition-all shadow-xl active:scale-95 text-sm">
+                تصفير وإغلاق الخزنة 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function parseInput(str) {
+            const digits = { '۰':0,'۱':1,'۲':2,'۳':3,'۴':4,'۵':5,'۶':6,'۷':7,'۸':8,'۹':9, '٠':0,'١':1,'٢':2,'٣':3,'٤':4,'٥':5,'٦':6,'٧':7,'٨':8,'٩':9 };
+            let result = str.replace(/[۰-۹٠-٩]/g, d => digits[d]);
+            return parseFloat(result.replace(/,/g, ''));
+        }
+
+        const items = [
+            // طعام
+            { id: 1, name: "رغيف خبز طازج", price: 1, icon: "🍞", cat: "طعام" },
+            { id: 2, name: "ساندوتش فلافل", price: 2, icon: "🧆", cat: "طعام" },
+            { id: 3, name: "كوب قهوة مختصة", price: 7, icon: "☕", cat: "طعام" },
+            { id: 4, name: "وجبة بيج ماك", price: 10, icon: "🍔", cat: "طعام" },
+            { id: 5, name: "بيتزا عائلية", price: 25, icon: "🍕", cat: "طعام" },
+            { id: 6, name: "علبة شوكولاتة فاخرة", price: 150, icon: "🍫", cat: "طعام" },
+            { id: 7, name: "قطعة ستيك ذهبية", price: 1200, icon: "🥩", cat: "طعام" },
+            { id: 8, name: "أغلى كافيار في العالم", price: 35000, icon: "🐟", cat: "طعام" },
+
+            // تقنية
+            { id: 9, name: "سماعات سلكية", price: 15, icon: "🎧", cat: "تقنية" },
+            { id: 10, name: "قرص صلب 2TB", price: 80, icon: "💾", cat: "تقنية" },
+            { id: 11, name: "بلايستيشن 5 برو", price: 700, icon: "🎮", cat: "تقنية" },
+            { id: 12, name: "آيفون 16 الترا", price: 1500, icon: "📱", cat: "تقنية" },
+            { id: 13, name: "شاشة 8K عملاقة", price: 5000, icon: "📺", cat: "تقنية" },
+            { id: 14, name: "حاسوب خارق (Supercomputer)", price: 12000000, icon: "🖥️", cat: "تقنية" },
+            { id: 15, name: "أول خوارزمية ذكاء اصطناعي", price: 50000000, icon: "🧠", cat: "تقنية" },
+
+            // مركبات
+            { id: 16, name: "دراجة هوائية محترفة", price: 1200, icon: "🚲", cat: "مركبات" },
+            { id: 17, name: "سيارة تويوتا كامري", price: 35000, icon: "🚗", cat: "مركبات" },
+            { id: 18, name: "سيارة تسلا موديل X", price: 110000, icon: "⚡", cat: "مركبات" },
+            { id: 19, name: "لامبورغيني أفينتادور", price: 500000, icon: "🏎️", cat: "مركبات" },
+            { id: 20, name: "مروحية خاصة هليكوبتر", price: 2500000, icon: "🚁", cat: "مركبات" },
+            { id: 21, name: "يخت متوسط (40 متر)", price: 15000000, icon: "🛥️", cat: "مركبات" },
+            { id: 22, name: "طائرة بوينج 787 خاصة", price: 250000000, icon: "🛩️", cat: "مركبات" },
+            { id: 23, name: "غواصة نووية (للاستخدام الشخصي)", price: 3000000000, icon: "🚢", cat: "مركبات" },
+
+            // عقارات
+            { id: 24, name: "شقة استوديو بسيطة", price: 150000, icon: "🏢", cat: "عقارات" },
+            { id: 25, name: "منزل بحديقة واسعة", price: 850000, icon: "🏡", cat: "عقارات" },
+            { id: 26, name: "بنتهاوس في نيويورك", price: 45000000, icon: "🏙️", cat: "عقارات" },
+            { id: 27, name: "قصر فرساي (نسخة طبق الأصل)", price: 500000000, icon: "🏰", cat: "عقارات" },
+            { id: 28, name: "جزيرة نيفرلاند", price: 100000000, icon: "🏝️", cat: "عقارات" },
+            { id: 29, name: "برج خليفة", price: 1500000000, icon: "🗼", cat: "عقارات" },
+            { id: 30, name: "مدينة كاملة (نيوم - جزئي)", price: 500000000000, icon: "🏗️", cat: "عقارات" },
+
+            // استثمارات
+            { id: 31, name: "نادي كرة قدم محلي", price: 50000000, icon: "⚽", cat: "استثمارات" },
+            { id: 32, name: "شركة ناشئة واعدة", price: 10000000, icon: "🚀", cat: "استثمارات" },
+            { id: 33, name: "نادي ريال مدريد", price: 6000000000, icon: "🏆", cat: "استثمارات" },
+            { id: 34, name: "شركة نتفلكس", price: 200000000000, icon: "🎬", cat: "استثمارات" },
+            { id: 35, name: "شركة آبل (بالكامل)", price: 3400000000000, icon: "🍏", cat: "استثمارات" },
+            { id: 36, name: "احتياطي الذهب الأمريكي", price: 500000000000, icon: "🧱", cat: "استثمارات" },
+
+            // كنوز
+            { id: 37, name: "سبيكة ذهب خالص", price: 80000, icon: "🟡", cat: "كنوز" },
+            { id: 38, name: "خاتم ألماس أزرق نادر", price: 5000000, icon: "💍", cat: "كنوز" },
+            { id: 39, name: "لوحة الموناليزا الأصلية", price: 900000000, icon: "🖼️", cat: "كنوز" },
+            { id: 40, name: "تاج ملكي مرصع", price: 150000000, icon: "👑", cat: "كنوز" },
+            { id: 41, name: "هيكل ديناصور T-Rex", price: 30000000, icon: "🦖", cat: "كنوز" },
+            { id: 42, name: "مخطوطة ليوناردو دا فينشي", price: 30000000, icon: "📜", cat: "كنوز" },
+
+            // فضاء
+            { id: 43, name: "تذكرة سياحية للفضاء", price: 250000, icon: "👩‍🚀", cat: "فضاء" },
+            { id: 44, name: "قمر صناعي للاتصالات", price: 200000000, icon: "🛰️", cat: "فضاء" },
+            { id: 45, name: "فندق فضائي مداري", price: 10000000000, icon: "🏨", cat: "فضاء" },
+            { id: 46, name: "مستعمرة على القمر", price: 150000000000, icon: "🌙", cat: "فضاء" },
+            { id: 47, name: "مركبة فضائية استعمار المريخ", price: 30000000000, icon: "🚀", cat: "فضاء" },
+            { id: 48, name: "كوكب المريخ", price: 5000000000000, icon: "🔴", cat: "فضاء" },
+            { id: 49, name: "كوكب الأرض", price: 150000000000000, icon: "🌍", cat: "فضاء" },
+            { id: 50, name: "نجم شمس (صغير)", price: 900000000000000, icon: "☀️", cat: "فضاء" },
+            { id: 51, name: "مجرة أندروميدا", price: 999999999999999999, icon: "🌌", cat: "فضاء" }
+        ];
+
+        let wallet = 0;
+        let originalWallet = 0;
+        let cart = {};
+
+        document.getElementById('start-btn').addEventListener('click', () => {
+            const name = document.getElementById('user-name').value.trim();
+            const money = parseInput(document.getElementById('user-wealth').value);
+
+            if (!name || isNaN(money) || money <= 0) return alert("الرجاء إدخال اسمك وثروتك بشكل صحيح!");
+
+            wallet = money;
+            originalWallet = money;
+            document.getElementById('display-name').innerText = name;
+            document.getElementById('setup-page').classList.add('hidden-section');
+            document.getElementById('shop-page').classList.remove('hidden-section');
+            
+            updateUI();
+            renderItems('الكل 🌍');
+        });
+
+        function renderItems(filter) {
+            const grid = document.getElementById('items-grid');
+            grid.innerHTML = '';
+            
+            const filterText = filter.split(' ')[0];
+            const filtered = items.filter(i => filter === 'الكل 🌍' || i.cat === filterText);
+            
+            filtered.sort((a,b) => a.price - b.price).forEach(item => {
+                const count = cart[item.id] || 0;
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-[2rem] shadow-lg border-b-4 border-slate-100 item-card flex flex-col items-center text-center relative";
+                card.innerHTML = `
+                    <div class="text-6xl mb-4 transform transition-all duration-300 hover:scale-110">${item.icon}</div>
+                    <div class="text-[9px] font-black text-slate-300 uppercase tracking-widest mb-1">${item.cat}</div>
+                    <h3 class="text-md font-black mb-1 text-slate-800 h-10 flex items-center">${item.name}</h3>
+                    <p class="text-indigo-600 text-lg font-black mb-4 tracking-tighter">$${item.price.toLocaleString()}</p>
+                    <div class="flex items-center justify-between w-full bg-slate-50 p-2 rounded-2xl border border-slate-100">
+                        <button onclick="change(${item.id}, -1)" class="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm text-red-500 font-black text-xl hover:bg-red-50 disabled:opacity-20 transition-colors" ${count === 0 ? 'disabled' : ''}>-</button>
+                        <span class="text-xl font-black px-2">${count}</span>
+                        <button onclick="change(${item.id}, 1)" class="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm text-indigo-600 font-black text-xl hover:bg-indigo-50 transition-colors">+</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.change = function(id, delta) {
+            const item = items.find(i => i.id === id);
+            if (delta === 1) {
+                if (wallet >= item.price) {
+                    wallet -= item.price;
+                    cart[id] = (cart[id] || 0) + 1;
+                    triggerAnim();
+                } else {
+                    alert("يا إلهي! حتى ثروتك العظيمة لم تكفِ لشراء هذا. جرب شيئاً أرخص قليلاً.");
+                }
+            } else {
+                if (cart[id] > 0) {
+                    wallet += item.price;
+                    cart[id]--;
+                }
+            }
+            updateUI();
+            const currentFilter = document.querySelector('.category-pill.active').innerText;
+            renderItems(currentFilter);
+        }
+
+        function triggerAnim() {
+            const bal = document.getElementById('balance').parentElement;
+            bal.classList.add('buy-animate');
+            setTimeout(() => bal.classList.remove('buy-animate'), 500);
+        }
+
+        function updateUI() {
+            document.getElementById('balance').innerText = Math.floor(wallet).toLocaleString();
+            const spent = originalWallet - wallet;
+            document.getElementById('total-spent').innerText = "$" + spent.toLocaleString();
+            const totalItems = Object.values(cart).reduce((a, b) => a + b, 0);
+            document.getElementById('items-count').innerText = totalItems;
+            
+            const perc = (spent / originalWallet) * 100;
+            document.getElementById('progress-bar').style.width = Math.min(perc, 100) + "%";
+            document.getElementById('spend-percent').innerText = (perc > 1 ? Math.floor(perc) : perc.toFixed(4)) + "%";
+        }
+
+        document.querySelectorAll('.category-pill').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.category-pill').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                renderItems(this.innerText);
+            });
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            if(confirm("هل أنت متأكد؟ ستتم إعادة تعيين ثروتك وإغلاق الخزنة الملكية.")) location.reload();
+        });
+    </script>
+</body>
+</html>
